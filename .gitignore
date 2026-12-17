@@ -1,2 +1,6 @@
-/mocks_library/
+mocks_library/
+build/
+tests/
+.qtcreator/
+images/
 /README.md

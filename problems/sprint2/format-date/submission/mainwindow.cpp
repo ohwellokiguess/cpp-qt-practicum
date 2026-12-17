@@ -9,8 +9,7 @@ void MainWindow::CheckValidity(QLineEdit* elem) {
     elem->setStyleSheet(is_valid ? "border:1px solid transparent" : "border:1px solid red");
 }
 
-int DaysPerMonth(int month, int year)
-{
+int DaysPerMonth(int month, int year) {
     if (month == 2) {
         if ((year % 4 == 0 && year % 100 != 0) || year % 400 == 0) {
             return 29; // February in a leap year.
@@ -24,42 +23,50 @@ int DaysPerMonth(int month, int year)
     }
 }
 
-int CalculateDaysFromStartYear(int day, int month, int year)
-{
-    if(month == 0) {
+int CalculateDaysFromStartYear(int day, int month, int year) {
+    if (month == 0) {
         return 0;
     }
     int num_days = 0;
-    for(size_t num_month = 1; num_month < static_cast<size_t>(month); ++num_month) {
+    for (size_t num_month = 1; num_month < static_cast<size_t>(month); ++num_month) {
         num_days += DaysPerMonth(num_month, year);
     }
     num_days += day;
     return num_days;
 }
 
-QString MainWindow::GetFormatType1(int day, int month, int year)
-{
-    // Реализуйте метод форматирования даты.
+QString MainWindow::GetFormatType1(int day, int month, int year) {
+    return QString("%1.%2.%3")
+        .arg(day, 2, 10, QChar('0'))
+        .arg(month, 2, 10, QChar('0'))
+        .arg(year);
 }
 
-QString MainWindow::GetFormatType2(int day, int month, int year)
-{
-    // Реализуйте метод форматирования даты.
+QString MainWindow::GetFormatType2(int day, int month, int year) {
+    return QString("%1/%2/%3")
+        .arg(month, 2, 10, QChar('0'))
+        .arg(day, 2, 10, QChar('0'))
+        .arg(year);
 }
 
-QString MainWindow::GetFormatType3(int day, int month, int year)
-{
-    // Реализуйте метод форматирования даты.
+QString MainWindow::GetFormatType3(int day, int month, int year) {
+    const static QStringList month_names{
+        "января", "февраля", "марта", "апреля",
+        "мая", "июня", "июля", "августа", "сентября",
+        "октября", "ноября", "декабря"
+    };
+    return QString("%1 %2 %3 года")
+        .arg(day, 2, 10, QChar('0'))
+        .arg(month_names[month - 1])
+        .arg(year);
 }
 
 QString MainWindow::GetStrNumDays(int num_days, int year) {
-    // Метод должен возвращать текст о номере дня в году.
+    return "Это " + QString::number(num_days) + " день в " +  QString::number(year) + " году";
 }
 
-MainWindow::MainWindow(QWidget *parent)
-    : QMainWindow(parent)
-    , ui(new Ui::MainWindow)
-{
+MainWindow::MainWindow(QWidget* parent)
+    : QMainWindow(parent), ui(new Ui::MainWindow) {
     ui->setupUi(this);
 
     ui->le_day->setValidator(new QIntValidator(1, 31, this));
@@ -69,57 +76,116 @@ MainWindow::MainWindow(QWidget *parent)
     SetError("Некорректная дата");
 }
 
-MainWindow::~MainWindow()
-{
+MainWindow::~MainWindow() {
     delete ui;
 }
 
-void MainWindow::ShowFormattedDate()
-{
-    if(!ui->le_day->hasAcceptableInput() ||
+void MainWindow::ShowFormattedDate() {
+    if (!ui->le_day->hasAcceptableInput() ||
         !ui->le_month->hasAcceptableInput() ||
-        !ui->le_year->hasAcceptableInput() ) {
+        !ui->le_year->hasAcceptableInput()) {
+
         SetError("Некорректная дата");
 
         return;
     }
 
-    // Отобразим результаты.
-    // Используйте DaysPerMonth для определения количества дней в месяце.
-    // Используйте CalculateDaysFromStartYear для определения номера дня в году.
+    int day = ui->le_day->text().toInt();
+    int month = ui->le_month->text().toInt();
+    int year = ui->le_year->text().toInt();
 
-    // Используйте GetFormatType1, GetFormatType2, GetFormatType3 и GetStrNumDays
-    // для определения надписей, которые нужно вывести пользователю.
-    // Эти методы реализуйте самостоятельно.
+    int days_per_month = DaysPerMonth(month, year);
+
+    if (day > days_per_month) {
+        SetError("Такой даты не существует");
+
+    } else {
+        ui->lbl_format_type1->setText(GetFormatType1(day, month, year));
+        ui->lbl_format_type2->setText(GetFormatType2(day, month, year));
+        ui->lbl_format_type3->setText(GetFormatType3(day, month, year));
+
+        ui->lbl_message->setText(GetStrNumDays(CalculateDaysFromStartYear(day, month, year), year));
+    }
 }
 
-void MainWindow::SetError(const QString& err_text)
-{
+void MainWindow::SetError(const QString& err_text) {
     ui->lbl_format_type1->clear();
     ui->lbl_format_type2->clear();
     ui->lbl_format_type3->clear();
     ui->lbl_message->setText(err_text);
 }
 
-void MainWindow::on_le_date_textChanged(const QString&)
-{
-    // Пользователь изменил дату. Реализуйте слот.
+void MainWindow::on_le_date_textChanged(const QString&) {
+
+    if (editing_now_) {
+        return;
+    }
+    editing_now_ = true;
+
+    QStringList list = ui->le_date->text().split('.');
+
+    if (list.size() == 3) {
+        ui->le_day->setText(list[0]);
+        ui->le_month->setText(list[1]);
+        ui->le_year->setText(list[2]);
+    }
+    ShowFormattedDate();
+    editing_now_ = false;
 }
 
-void MainWindow::on_le_day_textChanged(const QString&)
-{
+void MainWindow::on_le_day_textChanged(const QString&) {
     CheckValidity(ui->le_day);
-    // Пользователь изменил день. Реализуйте слот.
+
+    if (editing_now_) {
+        return;
+    }
+    editing_now_ = true;
+
+    QStringList list = ui->le_date->text().split('.');
+
+    ui->le_date->setText(QString("%1.%2.%3")
+                             .arg(ui->le_day->text().toInt(), 2, 10, QChar('0'))
+                             .arg(list[1].toInt(), 2, 10, QChar('0'))
+                             .arg(list[2].toInt())
+                        );
+    ShowFormattedDate();
+    editing_now_ = false;
 }
 
-void MainWindow::on_le_month_textChanged(const QString&)
-{
+void MainWindow::on_le_month_textChanged(const QString&) {
     CheckValidity(ui->le_month);
-    // Пользователь изменил месяц. Реализуйте слот.
+
+    if (editing_now_) {
+        return;
+    }
+    editing_now_ = true;
+
+    QStringList list = ui->le_date->text().split('.');
+
+    ui->le_date->setText(QString("%1.%2.%3")
+                             .arg(list[0].toInt(), 2, 10, QChar('0'))
+                             .arg(ui->le_month->text().toInt(), 2, 10, QChar('0'))
+                             .arg(list[2].toInt())
+                         );
+    ShowFormattedDate();
+    editing_now_ = false;
 }
 
-void MainWindow::on_le_year_textChanged(const QString&)
-{
+void MainWindow::on_le_year_textChanged(const QString&) {
     CheckValidity(ui->le_year);
-    // Пользователь изменил год. Реализуйте слот.
+
+    if (editing_now_) {
+        return;
+    }
+    editing_now_ = true;
+
+    QStringList list = ui->le_date->text().split('.');
+
+    ui->le_date->setText(QString("%1.%2.%3")
+                             .arg(list[0].toInt(), 2, 10, QChar('0'))
+                             .arg(list[1].toInt(), 2, 10, QChar('0'))
+                             .arg(ui->le_year->text().toInt())
+                         );
+    ShowFormattedDate();
+    editing_now_ = false;
 }

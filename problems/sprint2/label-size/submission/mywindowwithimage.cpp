@@ -1,8 +1,8 @@
 #include "mywindowwithimage.h"
 #include "ui_mywindowwithimage.h"
 
-#include <QFileInfo>
 #include <QDir>
+#include <QFileInfo>
 
 #include <QtGlobal>
 
@@ -10,10 +10,7 @@
 #define MACRO_TO_STR_INNER(x) #x
 #define MACRO_TO_STR(x) MACRO_TO_STR_INNER(x)
 
-MyWindowWithImage::MyWindowWithImage(QWidget *parent)
-    : QMainWindow(parent)
-    , ui(new Ui::MyWindowWithImage)
-{
+MyWindowWithImage::MyWindowWithImage(QWidget *parent) : QMainWindow(parent), ui(new Ui::MyWindowWithImage) {
     ui->setupUi(this);
 
     // Получим изображение из переменной, которую задали в .pro-файле.
@@ -22,20 +19,21 @@ MyWindowWithImage::MyWindowWithImage(QWidget *parent)
     SetPixmap(ui->lbl_pixmap, image_path);
 }
 
-MyWindowWithImage::~MyWindowWithImage()
-{
+MyWindowWithImage::~MyWindowWithImage() {
     delete ui;
 }
 
-void MyWindowWithImage::SetPixmap(QLabel *label_pix, const QString path)
-{
-    // Тут нужно вызвать FitToImage.
-    // Подумайте, в каком месте метода это лучше сделать.
+void MyWindowWithImage::SetPixmap(QLabel *label_pix, const QString path) {
     QPixmap pix(path);
     Q_ASSERT(!pix.isNull());
-
-    label_pix->setPixmap( pix );
+    label_pix->setPixmap(pix);
+    FitToImage(ui->lbl_pixmap);
     label_pix->show();
 }
 
-// Запишите здесь реализацию нового метода.
+void MyWindowWithImage::FitToImage(QLabel *label) {
+    label->move(0, 0);
+    QPixmap pixmap = label->pixmap();
+    setFixedSize(pixmap.width(), pixmap.height());
+    label->setFixedSize(pixmap.width(), pixmap.height());
+}

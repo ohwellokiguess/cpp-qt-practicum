@@ -4,8 +4,7 @@
 #include <QRegularExpression>
 #include <QRegularExpressionValidator>
 
-int DaysPerMonth(int month, int year)
-{
+int DaysPerMonth(int month, int year) {
     if (month == 2) {
         if ((year % 4 == 0 && year % 100 != 0) || year % 400 == 0) {
             return 29; // February in a leap year.
@@ -19,59 +18,65 @@ int DaysPerMonth(int month, int year)
     }
 }
 
-int CalculateDaysFromStartYear(int day, int month, int year)
-{
-    if(month == 0) {
+int CalculateDaysFromStartYear(int day, int month, int year) {
+    if (month == 0) {
         return 0;
     }
     int num_days = 0;
-    for(size_t num_month = 1; num_month < static_cast<size_t>(month); ++num_month) {
+    for (size_t num_month = 1; num_month < static_cast<size_t>(month); ++num_month) {
         num_days += DaysPerMonth(num_month, year);
     }
     num_days += day;
     return num_days;
 }
 
-QString MainWindow::GetFormatType1(int day, int month, int year)
-{
+QString MainWindow::GetFormatType1(int day, int month, int year) {
     // Реализуйте метод форматирования даты.
+    return "";
 }
 
-QString MainWindow::GetFormatType2(int day, int month, int year)
-{
+QString MainWindow::GetFormatType2(int day, int month, int year) {
     // Реализуйте метод форматирования даты.
+    return "";
 }
 
-QString MainWindow::GetFormatType3(int day, int month, int year)
-{
+QString MainWindow::GetFormatType3(int day, int month, int year) {
     // Реализуйте метод форматирования даты.
+    return "";
 }
 
 QString MainWindow::GetStrNumDays(int num_days, int year) {
     // Метод должен возвращать текст о номере дня в году.
+    return "";
 }
 
-MainWindow::MainWindow(QWidget *parent)
-    : QMainWindow(parent)
-    , ui(new Ui::MainWindow)
-{
+MainWindow::MainWindow(QWidget* parent)
+    : QMainWindow(parent), ui(new Ui::MainWindow) {
     ui->setupUi(this);
 
-    // Установите валидаторы.
+    ui->le_day->setValidator(new QIntValidator(1, 31, this));
+
+    ui->le_month->setValidator(new QIntValidator(1, 12, this));
+
+    ui->le_year->setValidator(new QIntValidator(1, 9999, this));
 
     SetError("Некорректная дата");
 }
 
-MainWindow::~MainWindow()
-{
+MainWindow::~MainWindow() {
     delete ui;
 }
 
-void MainWindow::ShowFormattedDate()
-{
-    if(!ui->le_day->hasAcceptableInput() ||
-        !ui->le_month->hasAcceptableInput() ||
-        !ui->le_year->hasAcceptableInput() ) {
+void MainWindow::CheckValidity(QLineEdit* le) {
+    if (le->hasAcceptableInput()) {
+        le->setStyleSheet("border:1px solid transparent");
+    } else {
+        le->setStyleSheet("border:1px solid red");
+    }
+}
+
+void MainWindow::ShowFormattedDate() {
+    if (!ui->le_day->hasAcceptableInput() || !ui->le_month->hasAcceptableInput() || !ui->le_year->hasAcceptableInput()) {
         SetError("Некорректная дата");
 
         return;
@@ -86,25 +91,21 @@ void MainWindow::ShowFormattedDate()
     // Эти методы реализуйте самостоятельно.
 }
 
-void MainWindow::SetError(const QString& err_text)
-{
+void MainWindow::SetError(const QString& err_text) {
     ui->lbl_format_type1->clear();
     ui->lbl_format_type2->clear();
     ui->lbl_format_type3->clear();
     ui->lbl_message->setText(err_text);
 }
 
-void MainWindow::on_le_day_textChanged(const QString&)
-{
-    // Пользователь изменил день. Реализуйте слот.
+void MainWindow::on_le_day_textChanged(const QString&) {
+    CheckValidity(ui->le_day);
 }
 
-void MainWindow::on_le_month_textChanged(const QString&)
-{
-    // Пользователь изменил месяц. Реализуйте слот.
+void MainWindow::on_le_month_textChanged(const QString&) {
+    CheckValidity(ui->le_month);
 }
 
-void MainWindow::on_le_year_textChanged(const QString&)
-{
-    // Пользователь изменил год. Реализуйте слот.
+void MainWindow::on_le_year_textChanged(const QString&) {
+    CheckValidity(ui->le_year);
 }

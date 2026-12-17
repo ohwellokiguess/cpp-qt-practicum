@@ -2,18 +2,20 @@
 #define MAINWINDOW_H
 
 #include <QMainWindow>
+#include <QLineEdit>
 
 QT_BEGIN_NAMESPACE
-namespace Ui { class MainWindow; }
+namespace Ui {class MainWindow;}
 QT_END_NAMESPACE
 
-class MainWindow : public QMainWindow
-{
+class MainWindow : public QMainWindow {
     Q_OBJECT
 
 public:
-    MainWindow(QWidget *parent = nullptr);
+    MainWindow(QWidget* parent = nullptr);
     ~MainWindow();
+
+    static void CheckValidity(QLineEdit* le);
 
 private:
     QString GetFormatType1(int day, int month, int year);
@@ -30,7 +32,7 @@ private slots:
     void on_le_year_textChanged(const QString&);
 
 private:
-    Ui::MainWindow *ui;
+    Ui::MainWindow* ui;
     bool editing_now_ = false;
 };
 #endif // MAINWINDOW_H

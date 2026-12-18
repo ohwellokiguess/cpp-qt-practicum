@@ -2,14 +2,14 @@
 #include "ui_mainwindow.h"
 
 #include <prac/QFileDialog>
+#include <QUrl>
 
 MainWindow::MainWindow(QWidget *parent)
-    : QMainWindow(parent)
-    , ui(new Ui::MainWindow)
-{
+    : QMainWindow(parent), ui(new Ui::MainWindow) {
     ui->setupUi(this);
 
-    // Присоедините аудио и видеовыходы к плееру.
+    player_.setAudioOutput(&audio_output_);
+    player_.setVideoOutput(ui->video_output);
 
     connect(&player_, &prac::QMediaPlayer::positionChanged, this, &MainWindow::on_position_changed);
     connect(&player_, &prac::QMediaPlayer::mediaStatusChanged, this, &MainWindow::on_media_status_changed);
@@ -19,38 +19,60 @@ MainWindow::MainWindow(QWidget *parent)
 }
 
 void MainWindow::on_position_changed(qint64 position) {
-    // Реализуйте обработку сигнала.
+    if (position_changing_) {
+        return;
+    }
+    position_changing_ = true;
+    ui->sld_pos->setValue(position);
+    position_changing_ = false;
 }
 
 void MainWindow::on_media_status_changed(QMediaPlayer::MediaStatus) {
-    // Реализуйте обработку сигнала.
+    int dur = player_.duration();
+    ui->sld_pos->setMaximum(dur);
 }
 
 void MainWindow::on_playback_state_changed(QMediaPlayer::PlaybackState new_state) {
-    // Реализуйте обработку сигнала.
+    ui->btn_pause->setText(new_state == QMediaPlayer::PlayingState ? "⏸" : "⏵");
 }
 
-void MainWindow::on_btn_choose_clicked()
-{
-    // Реализуйте обработку сигнала.
+void MainWindow::on_btn_choose_clicked() {
+    QString path = prac::QFileDialog::getOpenFileName(this, QString("Открыть файл"), QDir::currentPath());
+    player_.setSource(QUrl::fromLocalFile(path));
+    player_.play();
 }
 
-void MainWindow::on_btn_pause_clicked()
-{
-    // Реализуйте обработку сигнала.
+void MainWindow::on_btn_pause_clicked() {
+    QMediaPlayer::PlaybackState state = player_.playbackState();
+    switch (state) {
+        case QMediaPlayer::PlaybackState::PausedState:
+            player_.play();
+            break;
+        case prac::QMediaPlayer::PlaybackState::PlayingState:
+            player_.pause();
+            break;
+        case prac::QMediaPlayer::PlaybackState::StoppedState:
+            player_.setPosition(0);
+            player_.play();
+            break;
+        default:
+            break;
+    }
 }
 
-void MainWindow::on_sld_volume_valueChanged(int value)
-{
-    // Реализуйте обработку сигнала.
+void MainWindow::on_sld_volume_valueChanged(int value) {
+    audio_output_.setVolume(value / 100.);
 }
 
-void MainWindow::on_sld_pos_valueChanged(int value)
-{
-    // Реализуйте обработку сигнала.
+void MainWindow::on_sld_pos_valueChanged(int value) {
+    if (position_changing_) {
+        return;
+    }
+    position_changing_ = true;
+    player_.setPosition(value);
+    position_changing_ = false;
 }
 
-MainWindow::~MainWindow()
-{
+MainWindow::~MainWindow() {
     delete ui;
 }

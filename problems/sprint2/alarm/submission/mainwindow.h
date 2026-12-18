@@ -23,10 +23,18 @@ public:
         return alarm_moment_;
     }
 
+    void SetAlarm();
+    void ProcessAlarm();
+
 private slots:
-    // Тут объявите слоты.
+    void OnTimer();
+    void onPb_start_stopClicked();
+    void onLoadFile();
 
 private:
     Ui::MainWindow *ui;
     QDateTime alarm_moment_;
+    prac::QTimer timer_{this};
+    prac::QMediaPlayer player_{this};
+    QAudioOutput output_;
 };

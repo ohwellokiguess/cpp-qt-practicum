@@ -55,11 +55,18 @@ public:
     void Draw(prac::QPainter& painter) const {
         // 1. Установите перо в painter. Нужно использовать цвет
         //    снежинки и толщину линии из переменной класса params_.
+        QPen pen;
+        pen.setColor(params_.color);
+        pen.setWidthF(params_.line_width);
+        painter.setPen(pen);
         //
         // 2. Разместите здесь код для рисования шести лучей на основе
         //    переменной params_ и метода DrawRotatedVector.
         //    Учтите центр снежинки – params_.center, длину вектора –
         //    params_.size.
+        for (int i = 0; i < 6; ++i) {
+            DrawRotatedVector(painter, params_.center, params_.rotation + 60 * i, params_.size);
+        }
         //
         //    В качестве параметра angle передавайте угол, который должен
         //    быть разным для каждого луча. Используйте такие углы:
@@ -82,10 +89,9 @@ private:
     static Point2D DrawRotatedVector(prac::QPainter& painter, Point2D center, double angle, double length) {
         Vector2D lay = RotateVector(Vector2D{length, 0}, angle);
         Point2D end = Add(center, lay);
-
         // Нарисуйте линию от точки center до точки end.
         // Используйте метод drawLine класса painter.
-
+        painter.drawLine(QPointF{center.x, center.y}, QPointF{end.x, end.y});
         return end;
     }
 
